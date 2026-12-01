@@ -1,21 +1,24 @@
 name: lumora
-description: AI Photo & Video HD Enhancer dengan Liquid Glass, Kamera Pro, dan Template Polaroid.
+description: LUMORA Ultra HD AI Studio, Polaroid Template & Pro Camera.
 publish_to: "none"
-version: 2.0.0+1
+version: 2.0.0+200
 
 environment:
-  sdk: ">=3.10.0 <4.0.0"
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
 
 dependencies:
   flutter:
     sdk: flutter
   camera: ^0.11.0+2
-  crypto: ^3.0.3
-  file_picker: ^8.1.2
+  crypto: ^3.0.5
+  file_picker: ^8.1.4
   gal: ^2.3.0
   google_fonts: ^6.2.1
   image_picker: ^1.1.2
   just_audio: ^0.9.40
+  path_provider: ^2.1.4
+  permission_handler: ^11.3.1
   share_plus: ^10.1.0
   shared_preferences: ^2.3.2
   video_player: ^2.9.2
@@ -27,14 +30,16 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
   assets:
+    - assets/images/
     - assets/fonts/
-
   fonts:
     - family: Ethnocentric
       fonts:
-        - asset: assets/fonts/Ethnocentric.ttf
+        - asset: assets/fonts/Ethnocentric-Regular.otf
     - family: Azonix
       fonts:
-        - asset: assets/fonts/Azonix.ttf
+        - asset: assets/fonts/Azonix.otf
+    - family: Audiowide
+      fonts:
+        - asset: assets/fonts/Audiowide-Regular.ttf
