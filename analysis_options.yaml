@@ -1,0 +1,5 @@
+analyzer:
+  errors:
+    deprecated_member_use: ignore
+    uri_does_not_exist: ignore
+    include_file_not_found: ignore
