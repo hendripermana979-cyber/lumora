@@ -78,11 +78,9 @@ jobs:
             cat << 'EOF' >> android/build.gradle.kts
 
           subprojects {
-              afterEvaluate {
-                  extensions.findByName("android")?.let { ext ->
-                      val setCompileSdk = ext.javaClass.methods.find { it.name == "setCompileSdk" && it.parameterCount == 1 }
-                      setCompileSdk?.invoke(ext, 36)
-                  }
+              extensions.findByName("android")?.let { ext ->
+                  val setCompileSdk = ext.javaClass.methods.find { it.name == "setCompileSdk" && it.parameterCount == 1 }
+                  setCompileSdk?.invoke(ext, 36)
               }
           }
           EOF
