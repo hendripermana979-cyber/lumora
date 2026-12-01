@@ -1693,9 +1693,10 @@ class _LumoraHdComparisonDemoState extends State<LumoraHdComparisonDemo>
           child: img,
         );
       }
-      return ui.ImageFiltered(
-        imageFilter: ui.ImageFilter.blur(sigmaX: 4.5, sigmaY: 4.5),
-        child: img,
+      return ImageFiltered(
+  imageFilter: ui.ImageFilter.blur(sigmaX: 4.5, sigmaY: 4.5),
+  child: img,
+       )
       );
     }
     return CustomPaint(
@@ -1866,8 +1867,8 @@ class _FigurativeAnimalScenePainter extends CustomPainter {
         canvas.drawCircle(Offset(cx, cy - 34), 12, fgPaint);
         final robe = Path()
           ..moveTo(cx - 18, cy + 36)
-          ..quadraticCurveTo(cx - 10, cy - 16, cx, cy - 18)
-          ..quadraticCurveTo(cx + 12, cy - 16, cx + 20, cy + 36)
+          ..quadraticBezierTo(cx - 10, cy - 16, cx, cy - 18)
+          ..quadraticBezierTo(cx + 12, cy - 16, cx + 20, cy + 36)
           ..close();
         canvas.drawPath(robe, fgPaint);
         break;
@@ -1894,10 +1895,10 @@ class _FigurativeAnimalScenePainter extends CustomPainter {
       case 2:
         final wing = Path()
           ..moveTo(cx - 46, cy - 10)
-          ..quadraticCurveTo(cx - 18, cy - 32, cx, cy - 6)
-          ..quadraticCurveTo(cx + 18, cy - 32, cx + 46, cy - 10)
-          ..quadraticCurveTo(cx + 16, cy + 6, cx, cy + 14)
-          ..quadraticCurveTo(cx - 16, cy + 6, cx - 46, cy - 10)
+          ..quadraticBezierTo(cx - 18, cy - 32, cx, cy - 6)
+          ..quadraticBezierTo(cx + 18, cy - 32, cx + 46, cy - 10)
+          ..quadraticBezierTo(cx + 16, cy + 6, cx, cy + 14)
+          ..quadraticBezierTo(cx - 16, cy + 6, cx - 46, cy - 10)
           ..close();
         canvas.drawPath(wing, fgPaint);
         break;
@@ -3941,15 +3942,15 @@ class LumoraProfileTab extends StatelessWidget {
                                     SharePlus.instance.share(
                                       ShareParams(
                                         text:
-                                            'Cek profil kreator ${user.fullName} (${user.handle}) di LUMORA!',
-                                        ),
+                                      'Cek profil kreator ${user.fullName} (${user.handle}) di LUMORA!',
+                                      ),
                                     );
                                   },
                                   icon: const Icon(Icons.share, size: 15),
-                                  label: Text(
-                                    'BAGIKAN',
-                                    style: LumoraTypography.heading(
-                                        fontSize: 11),
+                                   label: Text(
+                                     'BAGIKAN',
+                                   style: LumoraTypography.heading(
+                                    fontSize: 11),
                                   ),
                                 ),
                               ],
