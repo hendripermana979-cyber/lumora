@@ -32,6 +32,17 @@ jobs:
           mkdir -p assets/images assets/fonts
           ls -la assets/images assets/fonts || true
 
+      - name: Repair Android v2 structure & permissions
+        run: |
+          if [ ! -f "android/settings.gradle.kts" ] && [ ! -f "android/settings.gradle" ]; then
+            flutter create . --platforms=android --project-name=lumora
+          fi
+
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ] && ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <application|' "$MANIFEST"
+          fi
+
       - name: Install dependencies
         run: flutter pub get
 
