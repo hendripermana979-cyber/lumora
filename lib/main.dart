@@ -102,7 +102,7 @@ class LumoraTypography {
   }) {
     return TextStyle(
       fontFamily: 'Ethnocentric',
-      fontFamilyFallback: const ['Audiowide']
+      fontFamilyFallback: const ['Audiowide',]
       fontSize: fontSize,
       fontWeight: FontWeight.w800,
       color: color,
