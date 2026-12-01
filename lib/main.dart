@@ -139,7 +139,7 @@ class LumoraTypography {
   }) {
     return TextStyle(
       fontFamily: 'Audiowide',
-      ],
+      fontFamilyFallback: ['sans-serif'],
       fontSize: fontSize,
       color: color,
       fontWeight: fontWeight,
