@@ -37,8 +37,13 @@ jobs:
 
       - name: Configure Flutter JDK
         run: |
-          JAVA_HOME_21=$(dirname$(dirname $(readlink -f$(which java))))
-          flutter config --jdk-dir="$JAVA_HOME_21"
+          if [ -n "$JAVA_HOME" ] && [ -d "$JAVA_HOME" ]; then
+            flutter config --jdk-dir="$JAVA_HOME"
+          elif command -v java >/dev/null 2>&1; then
+            JAVA_BIN="$(readlink -f "$(command -v java)")"
+            JAVA_HOME_21="$(dirname "$(dirname "$JAVA_BIN")")"
+            flutter config --jdk-dir="$JAVA_HOME_21"
+          fi
 
       - name: Install dependencies
         run: flutter pub get
@@ -81,3 +86,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lumora-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
