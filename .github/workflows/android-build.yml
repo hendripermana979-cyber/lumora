@@ -77,10 +77,15 @@ jobs:
           if [ -f "android/build.gradle.kts" ]; then
             cat << 'EOF' >> android/build.gradle.kts
 
-          subprojects {
+          gradle.beforeProject {
               pluginManager.withPlugin("com.android.library") {
-                  configure<com.android.build.api.dsl.LibraryExtension> {
+                  extensions.configure<com.android.build.gradle.LibraryExtension> {
                       compileSdk = 36
+                  }
+              }
+              pluginManager.withPlugin("com.android.application") {
+                  extensions.configure<com.android.build.gradle.AppExtension> {
+                      compileSdkVersion(36)
                   }
               }
           }
