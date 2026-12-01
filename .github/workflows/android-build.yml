@@ -73,13 +73,19 @@ jobs:
             sed -i -E 's/compileSdk\s*=.*/compileSdk = 36/g' android/app/build.gradle.kts
             sed -i -E 's/targetSdk\s*=.*/targetSdk = 36/g' android/app/build.gradle.kts
           fi
-          if [ -f "android/app/build.gradle" ]; then
-            sed -i -E 's/minSdk\s*=.*/minSdk = 23/g' android/app/build.gradle
-            sed -i -E 's/minSdkVersion\s+.*/minSdkVersion 23/g' android/app/build.gradle
-            sed -i -E 's/compileSdk\s*=.*/compileSdk = 36/g' android/app/build.gradle
-            sed -i -E 's/compileSdkVersion\s+.*/compileSdkVersion 36/g' android/app/build.gradle
-            sed -i -E 's/targetSdk\s*=.*/targetSdk = 36/g' android/app/build.gradle
-            sed -i -E 's/targetSdkVersion\s+.*/targetSdkVersion 36/g' android/app/build.gradle
+
+          if [ -f "android/build.gradle.kts" ]; then
+            cat << 'EOF' >> android/build.gradle.kts
+
+          subprojects {
+              afterEvaluate {
+                  extensions.findByName("android")?.let { ext ->
+                      val setCompileSdk = ext.javaClass.methods.find { it.name == "setCompileSdk" && it.parameterCount == 1 }
+                      setCompileSdk?.invoke(ext, 36)
+                  }
+              }
+          }
+          EOF
           fi
 
       - name: Build release APK
