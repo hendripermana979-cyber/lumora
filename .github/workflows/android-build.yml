@@ -14,7 +14,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: "temurin"
           java-version: "21"
@@ -30,14 +30,16 @@ jobs:
           mkdir -p assets/images assets/fonts
           [ -f "app_icon.png" ] && cp -f "app_icon.png" assets/images/
           [ -f "avatar.png" ] && cp -f "avatar.png" assets/images/
+          [ -f "tiktok_avatar.png" ] && cp -f "tiktok_avatar.png" assets/images/
           [ -f "Audiowide-Regular.ttf" ] && cp -f "Audiowide-Regular.ttf" assets/fonts/
           [ -f "Azonix.otf" ] && cp -f "Azonix.otf" assets/fonts/
           [ -f "Ethnocentric-Regular.otf" ] && cp -f "Ethnocentric-Regular.otf" assets/fonts/
 
-      - name: Rebuild clean Android v2 structure
+      - name: Ensure Android v2 structure exists
         run: |
-          rm -rf android
-          flutter create . --platforms=android --org com.lumora --project-name lumora
+          if [ ! -f "android/app/src/main/AndroidManifest.xml" ]; then
+            flutter create . --platforms=android --org com.lumora --project-name lumora
+          fi
 
           if [ -f "android/app/build.gradle.kts" ]; then
             sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/g' android/app/build.gradle.kts
@@ -46,10 +48,6 @@ jobs:
             sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/g' android/app/build.gradle
             sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/g' android/app/build.gradle
           fi
-
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i 's/android:label="lumora"/android:label="Lumora"/g' "$MANIFEST"
-          sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n    <application|' "$MANIFEST"
 
       - name: Configure Flutter JDK
         run: |
