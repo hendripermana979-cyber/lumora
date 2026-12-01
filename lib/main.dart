@@ -21,6 +21,17 @@ import 'package:video_player/video_player.dart';
 
 List<CameraDescription> kAvailableCameras = [];
 
+Future<void> shareLumoraContent({
+  required String text,
+  String? filePath,
+}) async {
+  if (filePath != null && File(filePath).existsSync()) {
+    await Share.shareXFiles([XFile(filePath)], text: text);
+  } else {
+    await Share.share(text);
+  }
+}
+
 Future<void> _requestMediaPermissions() async {
   try {
     await [
@@ -646,7 +657,7 @@ class LumoraAppState extends ChangeNotifier {
       fullName: existing.fullName,
       username: existing.username,
       passwordHash: existing.passwordHash,
-      isVerified: true
+      isVerified: true,
       bio: existing.bio,
       badge: existing.badge,
       avatarPath: existing.avatarPath,
@@ -921,7 +932,7 @@ class _LumoraAuthPageState extends State<LumoraAuthPage> {
     );
   }
 
-  Widget _glassField({
+    Widget _glassField({
     required TextEditingController controller,
     required String hint,
     required IconData icon,
@@ -1694,9 +1705,8 @@ class _LumoraHdComparisonDemoState extends State<LumoraHdComparisonDemo>
         );
       }
       return ImageFiltered(
-  imageFilter: ui.ImageFilter.blur(sigmaX: 4.5, sigmaY: 4.5),
-  child: img,
-       )
+        imageFilter: ui.ImageFilter.blur(sigmaX: 4.5, sigmaY: 4.5),
+        child: img,
       );
     }
     return CustomPaint(
@@ -1708,7 +1718,7 @@ class _LumoraHdComparisonDemoState extends State<LumoraHdComparisonDemo>
     );
   }
 
-   @override
+  @override
   Widget build(BuildContext context) {
     return LiquidGlassBox(
       borderRadius: 20,
@@ -1803,6 +1813,7 @@ class _LumoraHdComparisonDemoState extends State<LumoraHdComparisonDemo>
     );
   }
 
+  
   Widget _tag(String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
@@ -2050,18 +2061,10 @@ Future<void> showExportPlatformSheet(
                               : '';
                           final caption =
                               '$projectTitle • LUMORA ($selectedResolution)$songInfo • ${t.$1}';
-                          if (filePath != null && File(filePath).existsSync()) {
-                            await SharePlus.instance.share(
-                              ShareParams(
-                                files: [XFile(filePath)],
-                                text: caption,
-                              ),
-                            );
-                          } else {
-                            await SharePlus.instance.share(
-                              ShareParams(text: caption),
-                            );
-                          }
+                          await shareLumoraContent(
+                            text: caption,
+                            filePath: filePath,
+                          );
                         },
                       );
                     }).toList(),
@@ -2128,7 +2131,6 @@ class _LumoraTemplateStudioTabState extends State<LumoraTemplateStudioTab> {
 
   String _selectedSticker = 'VERIFIED 4K';
   IconData _selectedStickerIcon = Icons.verified;
-  String _selectedIosIcon = 'iOS Sparkle';
   IconData _selectedIosGlyph = Icons.auto_awesome;
   Color _selectedIosColor = const Color(0xFFFFD60A);
   Offset _overlayPos = const Offset(18, 18);
@@ -2226,7 +2228,6 @@ class _LumoraTemplateStudioTabState extends State<LumoraTemplateStudioTab> {
       _brightnessOffset = 12.0;
       _selectedSticker = 'AI MASTERED 4K';
       _selectedStickerIcon = Icons.auto_fix_high;
-      _selectedIosIcon = 'iOS Sparkle';
       _selectedIosGlyph = Icons.auto_awesome;
       _selectedIosColor = const Color(0xFFFFD60A);
       if (_presetStyle == PolaroidPresetStyle.kunstVintage) {
@@ -2375,7 +2376,7 @@ class _LumoraTemplateStudioTabState extends State<LumoraTemplateStudioTab> {
                               backgroundColor: const Color(0xFF1C1C1E),
                               onSelected: (_) =>
                                   setModalState(() => selectedCat = cat),
-                                                          ),
+                            ),
                           );
                         }).toList(),
                       ),
@@ -2559,7 +2560,7 @@ class _LumoraTemplateStudioTabState extends State<LumoraTemplateStudioTab> {
         );
         break;
 
-      case PolaroidPresetStyle.silverDigicam:
+        case PolaroidPresetStyle.silverDigicam:
         frameBg = const Color(0xFFECEAE4);
         borderAccent = Colors.white;
         decorOverlay = Positioned(
@@ -2608,7 +2609,7 @@ class _LumoraTemplateStudioTabState extends State<LumoraTemplateStudioTab> {
         );
         break;
 
-        case PolaroidPresetStyle.classicStudio:
+      case PolaroidPresetStyle.classicStudio:
         frameBg = Colors.white;
         borderAccent = const Color(0xFFE0E0E0);
         decorOverlay = null;
@@ -2640,7 +2641,6 @@ class _LumoraTemplateStudioTabState extends State<LumoraTemplateStudioTab> {
         break;
     }
 
-    
     final isDarkFrame = _presetStyle == PolaroidPresetStyle.comicCrimson ||
         _presetStyle == PolaroidPresetStyle.midnightGold;
     final captionColor = isDarkFrame ? Colors.white : Colors.black87;
@@ -2693,7 +2693,7 @@ class _LumoraTemplateStudioTabState extends State<LumoraTemplateStudioTab> {
                         style: LumoraTypography.heading(
                           fontSize: 12,
                           color: captionColor,
-                          ),
+                        ),
                       ),
                       if (_selectedSong != null) ...[
                         const SizedBox(height: 6),
@@ -2937,7 +2937,7 @@ class _LumoraTemplateStudioTabState extends State<LumoraTemplateStudioTab> {
                           } else {
                             await _audioPlayer.play();
                             setState(() => _isPlayingPreview = true);
-                           }
+                          }
                         },
                       ),
                     ],
@@ -2993,7 +2993,7 @@ class _LumoraTemplateStudioTabState extends State<LumoraTemplateStudioTab> {
                     ),
                   ),
                 ),
-                 const SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Text(
                   'KETAJAMAN / KONTRAS MANUAL',
                   style: LumoraTypography.body(
@@ -3051,10 +3051,42 @@ class _LumoraTemplateStudioTabState extends State<LumoraTemplateStudioTab> {
                         ),
                       ),
                       selected: sel,
+                      selectedColor: Colors.white,
+                      backgroundColor: const Color(0xFF1C1C1E),
+                      onSelected: (_) => setState(() {
+                        _selectedSticker = st.$1;
+                        _selectedStickerIcon = st.$2;
+                      }),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'IKON GAYA iPHONE (iOS)',
+                  style: LumoraTypography.body(
+                    fontSize: 10.5,
+                    color: Colors.white60,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: kIphoneIcons.map((ic) {
+                    final sel = _selectedIosGlyph == ic.$2;
+                    return ChoiceChip(
+                      avatar: Icon(ic.$2, color: ic.$3, size: 15),
+                      label: Text(
+                        ic.$1,
+                        style: LumoraTypography.body(
+                          fontSize: 9.5,
+                          color: Colors.white,
+                        ),
+                      ),
+                      selected: sel,
                       selectedColor: Colors.white24,
                       backgroundColor: const Color(0xFF1C1C1E),
                       onSelected: (_) => setState(() {
-                        _selectedIosIcon = ic.$1;
                         _selectedIosGlyph = ic.$2;
                         _selectedIosColor = ic.$3;
                       }),
@@ -3098,6 +3130,7 @@ class _LumoraTemplateStudioTabState extends State<LumoraTemplateStudioTab> {
                             ),
                           );
                         },
+
                         icon: const Icon(Icons.download_rounded, size: 18),
                         label: Text(
                           'SIMPAN GALERI',
@@ -3785,7 +3818,6 @@ class LumoraProfileTab extends StatelessWidget {
     );
   }
 
-  
   @override
   Widget build(BuildContext context) {
     final user = state.currentUser!;
@@ -3939,18 +3971,16 @@ class LumoraProfileTab extends StatelessWidget {
                                         const BorderSide(color: Colors.white24),
                                   ),
                                   onPressed: () {
-                                    SharePlus.instance.share(
-                                      ShareParams(
-                                        text:
-                                      'Cek profil kreator ${user.fullName} (${user.handle}) di LUMORA!',
-                                      ),
+                                    shareLumoraContent(
+                                      text:
+                                          'Cek profil kreator ${user.fullName} (${user.handle}) di LUMORA!',
                                     );
                                   },
                                   icon: const Icon(Icons.share, size: 15),
-                                   label: Text(
-                                     'BAGIKAN',
-                                   style: LumoraTypography.heading(
-                                    fontSize: 11),
+                                  label: Text(
+                                    'BAGIKAN',
+                                    style: LumoraTypography.heading(
+                                        fontSize: 11),
                                   ),
                                 ),
                               ],
@@ -4049,9 +4079,9 @@ class LumoraProfileTab extends StatelessWidget {
           ),
         ],
       );
-    }
+}
 
-    // ============================================================================
+// ============================================================================
 // 8. ABOUT (DEVELOPER BANNER + TIKTOK AVATAR & FOLLOW), SETTINGS & INFO PAGES
 // ============================================================================
 
@@ -4342,11 +4372,9 @@ class LumoraAboutPage extends StatelessWidget {
                                         ),
                                       ),
                                       onPressed: () {
-                                        SharePlus.instance.share(
-                                          const ShareParams(
-                                            text:
-                                                'Follow TikTok pengembang LUMORA: https://www.tiktok.com/@panggil.drikz.aja',
-                                          ),
+                                        shareLumoraContent(
+                                          text:
+                                              'Follow TikTok pengembang LUMORA: https://www.tiktok.com/@panggil.drikz.aja',
                                         );
                                       },
                                       child: Text(
@@ -4480,30 +4508,6 @@ class LumoraSettingsPage extends StatelessWidget {
                           fontSize: 12.5,
                           color: Colors.white,
                         ),
-                      ),
-                      onTap: () => state.updateSettings(() {
-                        state.homeBgMode = HomeBgMode.blackDefault;
-                        state.homeMediaPath = null;
-                      }),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              _header('2. BACKGROUND & LIQUID GLASS KARTU SELAMAT DATANG'),
-              LiquidGlassBox(
-                borderRadius: 20,
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading:
-                          const Icon(Icons.auto_awesome, color: Colors.white70),
-                      title: Text(
-                        'Efek Liquid Glass Kaca Transparan',
-                        style: LumoraTypography.body(
-                          fontSize: 12.5,
-                          color: Colors.white,
-                         ),
                       ),
                       onTap: () => state.updateSettings(() {
                         state.homeBgMode = HomeBgMode.blackDefault;
