@@ -25,23 +25,38 @@ jobs:
           channel: "stable"
           cache: true
 
-      - name: Configure Flutter JDK & verify assets
+      - name: Organize root assets & fonts
+        run: |
+          mkdir -p assets/images assets/fonts
+          [ -f "app_icon.png" ] && cp -f "app_icon.png" assets/images/
+          [ -f "avatar.png" ] && cp -f "avatar.png" assets/images/
+          [ -f "Audiowide-Regular.ttf" ] && cp -f "Audiowide-Regular.ttf" assets/fonts/
+          [ -f "Azonix.otf" ] && cp -f "Azonix.otf" assets/fonts/
+          [ -f "Ethnocentric-Regular.otf" ] && cp -f "Ethnocentric-Regular.otf" assets/fonts/
+
+      - name: Rebuild clean Android v2 structure
+        run: |
+          rm -rf android
+          flutter create . --platforms=android --org com.lumora --project-name lumora
+
+          # Set minSdk = 23 pada build.gradle.kts atau build.gradle
+          if [ -f "android/app/build.gradle.kts" ]; then
+            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/g' android/app/build.gradle.kts
+          fi
+          if [ -f "android/app/build.gradle" ]; then
+            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/g' android/app/build.gradle
+            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/g' android/app/build.gradle
+          fi
+
+          # Suntikkan izin kamera, audio, galeri & label Lumora ke AndroidManifest.xml
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/android:label="lumora"/android:label="Lumora"/g' "$MANIFEST"
+          sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n    <application|' "$MANIFEST"
+
+      - name: Configure Flutter JDK
         run: |
           JAVA_HOME_21=$(dirname $(dirname $(readlink -f $(which java))))
           flutter config --jdk-dir="$JAVA_HOME_21"
-          mkdir -p assets/images assets/fonts
-          ls -la assets/images assets/fonts || true
-
-      - name: Repair Android v2 structure & permissions
-        run: |
-          if [ ! -f "android/settings.gradle.kts" ] && [ ! -f "android/settings.gradle" ]; then
-            flutter create . --platforms=android --project-name=lumora
-          fi
-
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if [ -f "$MANIFEST" ] && ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
-            sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <application|' "$MANIFEST"
-          fi
 
       - name: Install dependencies
         run: flutter pub get
