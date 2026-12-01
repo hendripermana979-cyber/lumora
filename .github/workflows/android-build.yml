@@ -51,10 +51,21 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Patch file_picker SDK 36
+        run: |
+          PUB_DIR="${PUB_CACHE:-$HOME/.pub-cache}/hosted/pub.dev"
+          if [ -d "$PUB_DIR" ]; then
+            find "$PUB_DIR" -maxdepth 4 -path "*file_picker*android*" \( -name "build.gradle" -o -name "build.gradle.kts" \) | while read -r f; do
+              sed -i -E 's/compileSdkVersion\s+[0-9]+/compileSdkVersion 36/g' "$f"
+              sed -i -E 's/compileSdk\s*=\s*[0-9]+/compileSdk = 36/g' "$f"
+              sed -i -E 's/compileSdk\s+[0-9]+/compileSdk 36/g' "$f"
+            done
+          fi
+
       - name: Analyze project
         run: flutter analyze lib --no-pub --no-fatal-infos --no-fatal-warnings
 
-      - name: Complete missing Android files while keeping AndroidManifest.xml
+      - name: Apply SDK 36 & preserve AndroidManifest.xml
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if [ -f "$MANIFEST" ]; then
@@ -72,24 +83,6 @@ jobs:
             sed -i -E 's/minSdk\s*=.*/minSdk = 23/g' android/app/build.gradle.kts
             sed -i -E 's/compileSdk\s*=.*/compileSdk = 36/g' android/app/build.gradle.kts
             sed -i -E 's/targetSdk\s*=.*/targetSdk = 36/g' android/app/build.gradle.kts
-          fi
-
-          if [ -f "android/build.gradle.kts" ]; then
-            cat << 'EOF' >> android/build.gradle.kts
-
-          gradle.beforeProject {
-              pluginManager.withPlugin("com.android.library") {
-                  extensions.configure<com.android.build.gradle.LibraryExtension> {
-                      compileSdk = 36
-                  }
-              }
-              pluginManager.withPlugin("com.android.application") {
-                  extensions.configure<com.android.build.gradle.AppExtension> {
-                      compileSdkVersion(36)
-                  }
-              }
-          }
-          EOF
           fi
 
       - name: Build release APK
