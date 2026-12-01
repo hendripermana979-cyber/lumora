@@ -103,8 +103,7 @@ class LumoraTypography {
     return TextStyle(
       fontFamily: 'Ethnocentric',
       fontFamilyFallback: [
-        'Audiowide',
-        GoogleFonts.orbitron().fontFamily ?? 'sans-serif',
+        'Audiowide']
       ],
       fontSize: fontSize,
       fontWeight: FontWeight.w800,
@@ -122,8 +121,7 @@ class LumoraTypography {
     return TextStyle(
       fontFamily: 'Azonix',
       fontFamilyFallback: [
-        'Audiowide',
-        GoogleFonts.audiowide().fontFamily ?? 'sans-serif',
+        'Audiowide'
       ],
       fontSize: fontSize,
       fontWeight: fontWeight,
@@ -141,8 +139,6 @@ class LumoraTypography {
   }) {
     return TextStyle(
       fontFamily: 'Audiowide',
-      fontFamilyFallback: [
-        GoogleFonts.audiowide().fontFamily ?? 'sans-serif',
       ],
       fontSize: fontSize,
       color: color,
