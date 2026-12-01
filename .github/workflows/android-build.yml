@@ -78,9 +78,10 @@ jobs:
             cat << 'EOF' >> android/build.gradle.kts
 
           subprojects {
-              extensions.findByName("android")?.let { ext ->
-                  val setCompileSdk = ext.javaClass.methods.find { it.name == "setCompileSdk" && it.parameterCount == 1 }
-                  setCompileSdk?.invoke(ext, 36)
+              pluginManager.withPlugin("com.android.library") {
+                  configure<com.android.build.gradle.LibraryExtension> {
+                      compileSdk = 36
+                  }
               }
           }
           EOF
