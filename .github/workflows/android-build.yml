@@ -35,20 +35,6 @@ jobs:
           [ -f "Azonix.otf" ] && cp -f "Azonix.otf" assets/fonts/
           [ -f "Ethnocentric-Regular.otf" ] && cp -f "Ethnocentric-Regular.otf" assets/fonts/
 
-      - name: Ensure Android v2 structure exists
-        run: |
-          if [ ! -f "android/app/src/main/AndroidManifest.xml" ]; then
-            flutter create . --platforms=android --org com.lumora --project-name lumora
-          fi
-
-          if [ -f "android/app/build.gradle.kts" ]; then
-            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/g' android/app/build.gradle.kts
-          fi
-          if [ -f "android/app/build.gradle" ]; then
-            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/g' android/app/build.gradle
-            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/g' android/app/build.gradle
-          fi
-
       - name: Configure Flutter JDK
         run: |
           JAVA_HOME_21=$(dirname $(dirname $(readlink -f $(which java))))
@@ -59,6 +45,28 @@ jobs:
 
       - name: Analyze project
         run: flutter analyze lib --no-pub --no-fatal-infos --no-fatal-warnings
+
+      - name: Complete missing Android files while keeping AndroidManifest.xml
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            cp "$MANIFEST" /tmp/LumoraAndroidManifest.xml
+          fi
+
+          flutter create . --platforms=android --org com.lumora.studio --project-name lumora
+
+          if [ -f "/tmp/LumoraAndroidManifest.xml" ]; then
+            mkdir -p android/app/src/main
+            cp /tmp/LumoraAndroidManifest.xml "$MANIFEST"
+          fi
+
+          if [ -f "android/app/build.gradle.kts" ]; then
+            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/g' android/app/build.gradle.kts
+          fi
+          if [ -f "android/app/build.gradle" ]; then
+            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/g' android/app/build.gradle
+            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/g' android/app/build.gradle
+          fi
 
       - name: Build release APK
         run: flutter build apk --release
